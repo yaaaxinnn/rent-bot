@@ -1,0 +1,33 @@
+name: 除錯瀏覽器（Claude用）
+
+on:
+  workflow_dispatch:
+    inputs:
+      urls:
+        description: "網址，用空白分隔"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install playwright requests && python -m playwright install --with-deps chromium
+      - env:
+          URLS: ${{ inputs.urls }}
+        run: python debug_browser.py $URLS
+      - name: 存到 debug-dump 分支
+        run: |
+          git config user.name "rent-bot" && git config user.email "rent-bot@users.noreply.github.com"
+          git checkout --orphan debug-dump
+          git rm -rq --cached .
+          git add -f dump
+          git commit -qm "dump"
+          git push -fq origin debug-dump
