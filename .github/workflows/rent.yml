@@ -3,7 +3,7 @@ name: 租屋爬蟲
 on:
   schedule:
     # GitHub 用 UTC 時間。一天跑4次，台北時間8、12、16、20點過7分（UTC 0、4、8、12點）。
-    # GitHub 的排程常會延遲幾分鐘到半小時，屬正常。
+    # GitHub 的排程常會延遲幾分鐘到半小時，屬正常。改公開後要再推一次這個檔，排程才會登記。
     - cron: "7 0,4,8,12 * * *"
   workflow_dispatch:
     inputs:
