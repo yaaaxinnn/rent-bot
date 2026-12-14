@@ -89,8 +89,6 @@ def evaluate(listing):
     if one_room:
         if listing["living_rooms"] is None:
             todo.append("客廳")
-        if listing.get("kitchen") is None:
-            todo.append("廚房")
         if not listing["balcony"]:
             todo.append("陽台")
     if listing["mgmt_fee"] is None and not listing["mgmt_included"]:
