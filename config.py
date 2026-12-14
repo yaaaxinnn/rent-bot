@@ -158,7 +158,7 @@ SITES = {
 
 # ---------- 禮貌爬取 ----------
 REQUEST_DELAY_SEC = (3, 6)        # 每次請求之間隨機等幾秒
-MAX_DETAILS_PER_SITE_PER_RUN = int(__import__("os").environ.get("MAX_DETAILS", "40"))  # 每次每站最多點開幾個新物件的詳情頁，沒看完的下次繼續
+MAX_DETAILS_PER_SITE_PER_RUN = int(__import__("os").environ.get("MAX_DETAILS", "60"))  # 每次每站最多點開幾個新物件的詳情頁，沒看完的下次繼續
                                   # （列表上已經看得出租金、房數、站點不符的不算在內）
 MAX_TELEGRAM_ITEMS = 15           # 一次最多推幾筆，其餘列成連結清單
 
