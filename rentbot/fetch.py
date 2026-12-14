@@ -43,8 +43,11 @@ class Fetcher:
                 raise Blocked(f"HTTP {resp.status}")
             page.wait_for_timeout(5000)
             for label in clicks:
-                page.get_by_text(label, exact=True).first.click(timeout=10000)
-                page.wait_for_timeout(4000)
+                try:
+                    page.get_by_text(label, exact=True).first.click(timeout=10000)
+                    page.wait_for_timeout(4000)
+                except Exception:
+                    print(f"  篩選「{label}」點不到，略過")
             html = page.content()
         finally:
             page.close()

@@ -82,10 +82,27 @@ class T(unittest.TestCase):
         self.assertFalse(self._variant("可開伙", "不可開伙")[0])
         self.assertFalse(self._variant("附近公園", "附近夜市")[0])
         self.assertFalse(self._variant("2027/01/20", "2027/04/01")[0])
-        self.assertFalse(self._variant("2房1廳", "1房1廳")[0])
+        self.assertFalse(self._variant("2房1廳", "1房0廳")[0])             # 1房沒客廳
         self.assertFalse(self._variant("江子翠站", "龍山寺站")[0])           # 排除的站
         self.assertFalse(self._variant("江子翠站 240公尺", "江子翠站 1200公尺")[0])
         self.assertFalse(self._variant("板南線-江子翠站", "淡水信義線-劍潭站")[0])
+
+    def test_one_room(self):
+        def ev(*pairs):
+            h = GOOD.replace("2房1廳", "1房1廳").replace("兩房一廳大陽台", "一房一廳")
+            for a, b in pairs:
+                assert a in h, a
+                h = h.replace(a, b)
+            return evaluate(parse_detail(h, "u", today=TODAY))
+        ok, reason, todo, _, _ = ev()
+        self.assertTrue(ok, reason)                                       # 1房1廳有廚房有陽台
+        self.assertFalse(ev(("前後陽台可放桌椅。", "無陽台。"))[0])
+        self.assertFalse(ev(("有流理台", "無廚房，有流理台"))[0])
+        ok, _, todo, _, _ = ev(("前後陽台可放桌椅。", ""))
+        self.assertTrue(ok)
+        self.assertIn("陽台", todo)
+        ok, _, todo, _, _ = self._variant("前後陽台可放桌椅。", "")       # 2房沒寫陽台照舊不用確認
+        self.assertNotIn("陽台", todo)
 
     def test_unknown_marked(self):
         ok, _, todo, _, _ = self._variant("採光佳。", "")
@@ -217,7 +234,8 @@ def test_ddroom_api_ids():
     assert "刊登身分:仲介" in ids[0][1]
     args = (config.MAX_TOTAL_RENT, config.MIN_ROOMS, config.ALLOWED_MRT | config.ALLOWED_TRA, config.MAX_WALK_MIN)
     assert precheck(ids[0][1], *args) is None
-    assert precheck(ids[1][1], *args) == "列表1房"
+    assert precheck(ids[1][1], *args) is None                    # 1房1廳現在也看
+    assert precheck(ids[1][1].replace("1廳", "0廳"), *args) == "列表1房0廳"
 
 
 def test_ptt_template():

@@ -368,6 +368,16 @@ def parse_detail(html, url, today=None):
             balcony = "yes"
         elif re.search(r"無|0陽台", pv):
             balcony = None
+    balcony_none = bool(re.search(r"無陽台|沒有陽台", text)) or bool(
+        "陽台" in props and re.search(r"無|0陽台", props["陽台"]))
+    if balcony:
+        balcony_none = False
+    if re.search(r"無廚房|沒有廚房|無廚具", text):
+        kitchen = False
+    elif re.search(r"廚房|流理台|廚具|中島", text):
+        kitchen = True
+    else:
+        kitchen = None
     form = desc.get("型態", "")
     if not form:
         mform = re.search(r"型態[\s:：]+([^\s]{2,12})", text)
@@ -424,6 +434,8 @@ def parse_detail(html, url, today=None):
         "counter": True if re.search(r"流理台|流理臺", text) else None,
         "balcony": balcony,
         "balcony_ping": balcony_ping,
+        "balcony_none": balcony_none,
+        "kitchen": kitchen,
         "move_in": move_in,
         "move_in_raw": move_in_raw,
         "subsidy": False if re.search(r"不可申請(?:租屋|租金)?補(?:貼|助)|不能申請補", text)

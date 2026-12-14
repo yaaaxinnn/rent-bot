@@ -79,9 +79,11 @@ def precheck(card_text, max_rent, min_rooms, allowed=None, max_walk=None):
         return "套房/雅房"
     if re.search(r"店面|店辦|商辦|辦公室|廠房|車位出租|整棟", card_text):
         return "店面/辦公"
-    rooms, _, _ = parse_layout(card_text)
+    rooms, living, _ = parse_layout(card_text)
     if rooms is not None and rooms < min_rooms:
         return f"列表{rooms}房"
+    if rooms == 1 and living == 0:
+        return "列表1房0廳"
     if allowed:
         mentions = find_station_mentions(card_text)
         if mentions and not any(st in allowed and (w is None or w <= max_walk) for st, w in mentions):

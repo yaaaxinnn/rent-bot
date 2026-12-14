@@ -4,7 +4,8 @@
 # ---------- 硬性條件（不符合就不通知） ----------
 MAX_TOTAL_RENT = 30000          # 租金＋管理費上限（元/月）
 MAX_DEPOSIT_MONTHS = 2          # 押金最多幾個月
-MIN_ROOMS = 2                   # 至少幾房
+MIN_ROOMS = 1                   # 至少幾房
+ONE_ROOM_NEEDS = True           # 1房的要有客廳、廚房、陽台（文字沒寫清楚的照推，標「待確認」）
 MAX_WALK_MIN = 10               # 走到捷運/火車站最多幾分鐘（約80公尺/分鐘）
 MAX_WALKUP_FLOOR = 4            # 沒電梯時最高樓層
 MOVE_IN_LATEST = "2027-02-28"   # 可遷入日晚於這天就不要
@@ -74,15 +75,15 @@ SCORE = {
 # ---------- 要爬的網站 ----------
 # list_urls：搜尋結果頁網址。預設是我猜的網址，還沒實測。
 #   如果手動測試回報某站「讀到0筆」，請在電腦瀏覽器打開那個網站，
-#   設好「台北市或新北市、整層住家、2房以上、3萬以下、依刊登時間新到舊」，
+#   設好「台北市或新北市、整層住家、1房以上、3萬以下、依刊登時間新到舊」，
 #   把網址列的網址整串複製，貼來換掉下面的網址。
 # detail_regex：物件詳情頁的網址樣式，第一個括號是物件編號。
 SITES = {
     "591": {
         "name": "591",
         "list_urls": [
-            "https://rent.591.com.tw/list?region=1&kind=1&layout=2,3,4&price=0_30000&sort=posttime_desc",
-            "https://rent.591.com.tw/list?region=3&kind=1&layout=2,3,4&price=0_30000&sort=posttime_desc",
+            "https://rent.591.com.tw/list?region=1&kind=1&layout=1,2,3,4&price=0_30000&sort=posttime_desc",
+            "https://rent.591.com.tw/list?region=3&kind=1&layout=1,2,3,4&price=0_30000&sort=posttime_desc",
         ],
         "detail_regex": r"rent\.591\.com\.tw(?:\\?/home)?\\?/(?:rent-detail-)?(\d{7,9})",
         "detail_url": "https://rent.591.com.tw/{id}",
@@ -113,10 +114,10 @@ SITES = {
         "detail_url": "https://rent.rakuya.com.tw/item/{id}",
     },
     "housefun": {
-        # 列表是網頁開啟後才用程式載入，所以用無頭瀏覽器開，先點「2房」「3房」篩選；詳情頁直接讀得到
+        # 列表是網頁開啟後才用程式載入，所以用無頭瀏覽器開，先點「1房」「2房」「3房」篩選（點不到的略過）；詳情頁直接讀得到
         "name": "好房網",
         "browser": True,
-        "clicks": ["2房", "3房"],
+        "clicks": ["1房", "2房", "3房"],
         "list_urls": [
             "https://rent.housefun.com.tw/region/%E5%8F%B0%E5%8C%97%E5%B8%82/",
             "https://rent.housefun.com.tw/region/%E6%96%B0%E5%8C%97%E5%B8%82/",

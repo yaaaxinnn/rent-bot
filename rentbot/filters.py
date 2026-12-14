@@ -60,6 +60,14 @@ def evaluate(listing):
 
     if listing["rooms"] is not None and listing["rooms"] < config.MIN_ROOMS:
         return False, f"{listing['rooms']}房", [], 0, None
+    one_room = listing["rooms"] == 1 and getattr(config, "ONE_ROOM_NEEDS", True)
+    if one_room:
+        if listing["living_rooms"] == 0:
+            return False, "1房沒客廳", [], 0, None
+        if listing.get("kitchen") is False:
+            return False, "1房沒廚房", [], 0, None
+        if listing.get("balcony_none"):
+            return False, "1房沒陽台", [], 0, None
     if listing["deposit_months"] and listing["deposit_months"] > config.MAX_DEPOSIT_MONTHS:
         return False, f"押金{listing['deposit_months']}個月", [], 0, None
     if listing["furnished"] is False:
@@ -78,6 +86,13 @@ def evaluate(listing):
     todo = []
     if listing["rooms"] is None:
         todo.append("房數")
+    if one_room:
+        if listing["living_rooms"] is None:
+            todo.append("客廳")
+        if listing.get("kitchen") is None:
+            todo.append("廚房")
+        if not listing["balcony"]:
+            todo.append("陽台")
     if listing["mgmt_fee"] is None and not listing["mgmt_included"]:
         todo.append("管理費")
     if listing["deposit_months"] is None:
