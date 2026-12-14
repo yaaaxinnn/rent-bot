@@ -252,6 +252,12 @@ def deposit_from_amount(text, rent):
     return int(months) if months == int(months) else months
 
 
+def in_district(text, district):
+    """物件在不在這個行政區：地址寫「內湖區」，或PTT標題寫「[無/台北/內湖]」。"""
+    short = district[:-1] if district.endswith("區") else district
+    return district in (text or "") or bool(re.search(rf"[北]/{short}[\]/]", text or ""))
+
+
 def parse_layout(text):
     m = re.search(r"(\d)\s*房\s*(?:\(室\))?\s*(\d)\s*廳\s*(?:(\d)\s*衛)?", text)
     if m:

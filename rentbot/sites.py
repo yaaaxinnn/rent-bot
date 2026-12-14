@@ -4,7 +4,8 @@ import re
 
 from bs4 import BeautifulSoup
 
-from .parse import parse_layout, parse_rent
+import config
+from .parse import in_district as _in_district, parse_layout, parse_rent
 from .stations import find_station_mentions, normalize
 
 
@@ -79,11 +80,16 @@ def precheck(card_text, max_rent, min_rooms, allowed=None, max_walk=None):
         return "套房/雅房"
     if re.search(r"店面|店辦|商辦|辦公室|廠房|車位出租|整棟", card_text):
         return "店面/辦公"
+    for d in getattr(config, "EXCLUDE_DISTRICTS", []):
+        if _in_district(card_text, d):
+            return f"列表{d}"
     rooms, living, _ = parse_layout(card_text)
     if rooms is not None and rooms < min_rooms:
         return f"列表{rooms}房"
-    if rooms == 1 and living == 0:
-        return "列表1房0廳"
+    if rooms == 1 and living is not None and living < config.ONE_ROOM_MIN_LIVING:
+        return f"列表1房{living}廳"
+    if rooms == 1 and rent and rent > getattr(config, "ONE_ROOM_MAX_TOTAL_RENT", max_rent):
+        return f"列表1房租金{rent}"
     if allowed:
         mentions = find_station_mentions(card_text)
         if mentions and not any(st in allowed and (w is None or w <= max_walk) for st, w in mentions):

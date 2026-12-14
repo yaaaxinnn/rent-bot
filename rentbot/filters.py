@@ -4,6 +4,7 @@ import re
 import datetime as dt
 
 import config
+from .parse import in_district
 from .stations import commute_minutes
 
 
@@ -48,6 +49,9 @@ def evaluate(listing):
                 return False, f"嫌惡設施（300公尺內有{place}）", [], 0, None
     if listing["basement"]:
         return False, "地下室", [], 0, None
+    for d in getattr(config, "EXCLUDE_DISTRICTS", []):
+        if in_district(listing.get("title", "") + " " + (listing.get("text") or ""), d):
+            return False, f"在{d}", [], 0, None
 
     rent = listing["rent"]
     if rent is None:
@@ -61,9 +65,11 @@ def evaluate(listing):
     if listing["rooms"] is not None and listing["rooms"] < config.MIN_ROOMS:
         return False, f"{listing['rooms']}房", [], 0, None
     one_room = listing["rooms"] == 1 and getattr(config, "ONE_ROOM_NEEDS", True)
+    if one_room and total > getattr(config, "ONE_ROOM_MAX_TOTAL_RENT", config.MAX_TOTAL_RENT):
+        return False, f"1房租金加管理費{total}", [], 0, None
     if one_room:
-        if listing["living_rooms"] == 0:
-            return False, "1房沒客廳", [], 0, None
+        if listing["living_rooms"] is not None and listing["living_rooms"] < config.ONE_ROOM_MIN_LIVING:
+            return False, f"1房{listing['living_rooms']}廳", [], 0, None
         if listing.get("kitchen") is False:
             return False, "1房沒廚房", [], 0, None
         if listing.get("balcony_none"):
@@ -88,7 +94,7 @@ def evaluate(listing):
         todo.append("房數")
     if one_room:
         if listing["living_rooms"] is None:
-            todo.append("客廳")
+            todo.append("廳數（要2廳）")
         if not listing["balcony"]:
             todo.append("陽台")
     if listing["mgmt_fee"] is None and not listing["mgmt_included"]:

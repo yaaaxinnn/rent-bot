@@ -89,13 +89,16 @@ class T(unittest.TestCase):
 
     def test_one_room(self):
         def ev(*pairs):
-            h = GOOD.replace("2房1廳", "1房1廳").replace("兩房一廳大陽台", "一房一廳")
+            h = GOOD.replace("2房1廳", "1房2廳").replace("兩房一廳大陽台", "一房兩廳").replace("22,000", "21,000")
             for a, b in pairs:
                 assert a in h, a
                 h = h.replace(a, b)
             return evaluate(parse_detail(h, "u", today=TODAY))
         ok, reason, todo, _, _ = ev()
-        self.assertTrue(ok, reason)                                       # 1房1廳有廚房有陽台
+        self.assertTrue(ok, reason)                                       # 1房2廳有廚房有陽台、22,500元
+        self.assertFalse(ev(("1房2廳", "1房1廳"))[0])                    # 1房1廳不要
+        self.assertFalse(ev(("21,000", "23,000"))[0])                    # 1房加管理費超過24000
+        self.assertFalse(ev(("江子翠站", "內湖區 江子翠站"))[0])           # 內湖區不要
         self.assertFalse(ev(("前後陽台可放桌椅。", "無陽台。"))[0])
         self.assertFalse(ev(("有流理台", "無廚房，有流理台"))[0])
         ok, _, todo, _, _ = ev(("前後陽台可放桌椅。", ""))
@@ -234,8 +237,8 @@ def test_ddroom_api_ids():
     assert "刊登身分:仲介" in ids[0][1]
     args = (config.MAX_TOTAL_RENT, config.MIN_ROOMS, config.ALLOWED_MRT | config.ALLOWED_TRA, config.MAX_WALK_MIN)
     assert precheck(ids[0][1], *args) is None
-    assert precheck(ids[1][1], *args) is None                    # 1房1廳現在也看
-    assert precheck(ids[1][1].replace("1廳", "0廳"), *args) == "列表1房0廳"
+    assert precheck(ids[1][1], *args) == "列表1房1廳"             # 1房要2廳
+    assert precheck(ids[1][1].replace("1廳", "2廳"), *args) is None
 
 
 def test_ptt_template():
