@@ -13,6 +13,11 @@ BLOCK_HINTS = ("captcha", "recaptcha", "cf-challenge", "Just a moment", "驗證�
                "存取被拒", "Access Denied", "請稍後再試")
 
 
+
+def clean_text(html):
+    """網頁偶爾夾著壞掉的字元（單獨的surrogate），lxml會整個當掉，先換成問號。"""
+    return html.encode("utf-8", "replace").decode("utf-8") if html else html
+
 class Blocked(Exception):
     pass
 
@@ -54,7 +59,7 @@ class Fetcher:
         self._last = time.time()
         if any(h.lower() in html[:5000].lower() for h in BLOCK_HINTS) and len(html) < 20000:
             raise Blocked("出現驗證頁")
-        return html
+        return clean_text(html)
 
     def close(self):
         if self._browser is not None:
@@ -87,4 +92,4 @@ class Fetcher:
         head = r.text[:5000]
         if any(h.lower() in head.lower() for h in BLOCK_HINTS) and len(r.text) < 20000:
             raise Blocked("出現驗證頁")
-        return r.text
+        return clean_text(r.text)

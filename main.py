@@ -44,7 +44,10 @@ def run_site(key, site, fetcher, data, now, stats):
         if html is None:
             continue
         st["list_ok"] += 1
-        candidates += extract_ids(html, site)
+        try:
+            candidates += extract_ids(html, site)
+        except Exception as e:  # noqa: BLE001
+            print(f"  搜尋頁解析失敗（{type(e).__name__}），略過這頁")
     st["ids"] = len(candidates)
 
     found = []
