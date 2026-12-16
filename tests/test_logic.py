@@ -99,6 +99,7 @@ class T(unittest.TestCase):
         self.assertFalse(ev(("1房2廳", "1房1廳"))[0])                    # 1房1廳不要
         self.assertFalse(ev(("21,000", "23,000"))[0])                    # 1房加管理費超過24000
         self.assertFalse(ev(("江子翠站", "內湖區 江子翠站"))[0])           # 內湖區不要
+        self.assertFalse(ev(("江子翠站", "汐止區 江子翠站"))[0])           # 汐止區不要
         self.assertFalse(ev(("前後陽台可放桌椅。", "無陽台。"))[0])
         self.assertFalse(ev(("有流理台", "無廚房，有流理台"))[0])
         ok, _, todo, _, _ = ev(("前後陽台可放桌椅。", ""))
