@@ -23,8 +23,13 @@ class Telegram:
             print(f"[DRY RUN] {method}: {data.get('text') or data.get('caption')}\n")
             return True
         for attempt in range(3):
-            r = requests.post(API.format(token=self.token, method=method),
-                              data={"chat_id": self.chat_id, **data}, timeout=30)
+            try:
+                r = requests.post(API.format(token=self.token, method=method),
+                                  data={"chat_id": self.chat_id, **data}, timeout=30)
+            except requests.RequestException as e:  # 網路斷線：等一下再試，不要整次當掉
+                print(f"Telegram {method} 連線失敗（{type(e).__name__}），第{attempt + 1}次")
+                time.sleep(5)
+                continue
             if r.status_code == 429:
                 time.sleep(int(r.json().get("parameters", {}).get("retry_after", 5)) + 1)
                 continue
